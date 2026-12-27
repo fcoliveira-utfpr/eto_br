@@ -1,0 +1,161 @@
+conjunto,estrutura,RMSE,base,dif,ic_inf,ic_sup
+T,PM com normais,0.8154,PM com normais,0.0,0.0,0.0
+T,PM com normais,0.8154,N0,-0.0333,-0.0753,0.0023
+T,N0,0.8487,PM com normais,0.0333,-0.0023,0.0753
+T,N0,0.8487,N0,0.0,0.0,0.0
+T,N1 Köppen,0.7766,PM com normais,-0.0388,-0.056,-0.022
+T,N1 Köppen,0.7766,N0,-0.0721,-0.1128,-0.0365
+T,N2 bioma,0.7658,PM com normais,-0.0496,-0.0644,-0.0357
+T,N2 bioma,0.7658,N0,-0.0829,-0.1286,-0.0461
+T,N3 k-means 4,0.7696,PM com normais,-0.0458,-0.0626,-0.0277
+T,N3 k-means 4,0.7696,N0,-0.0791,-0.1237,-0.0422
+T,N3 k-means 6,0.7732,PM com normais,-0.0423,-0.0605,-0.025
+T,N3 k-means 6,0.7732,N0,-0.0755,-0.1184,-0.0402
+T,N3 k-means 8,0.7656,PM com normais,-0.0498,-0.0685,-0.0323
+T,N3 k-means 8,0.7656,N0,-0.0831,-0.1249,-0.0484
+T,N3 k-means 10,0.7515,PM com normais,-0.0639,-0.0798,-0.0492
+T,N3 k-means 10,0.7515,N0,-0.0972,-0.138,-0.0633
+T,N4 normais,0.7106,PM com normais,-0.1049,-0.1258,-0.087
+T,N4 normais,0.7106,N0,-0.1381,-0.1887,-0.0939
+T,N5 normais + correção do PM,0.7153,PM com normais,-0.1001,-0.1198,-0.0829
+T,N5 normais + correção do PM,0.7153,N0,-0.1333,-0.1876,-0.0886
+T,S1 Köppen,0.8125,PM com normais,-0.0029,-0.0253,0.0186
+T,S1 Köppen,0.8125,N0,-0.0362,-0.0699,-0.0082
+T,S2 bioma,0.8009,PM com normais,-0.0145,-0.032,0.001
+T,S2 bioma,0.8009,N0,-0.0478,-0.0895,-0.0127
+T,S3 k-means 4,0.8006,PM com normais,-0.0148,-0.0296,0.0007
+T,S3 k-means 4,0.8006,N0,-0.0481,-0.0872,-0.0156
+T,S3 k-means 6,0.8043,PM com normais,-0.0111,-0.0356,0.0162
+T,S3 k-means 6,0.8043,N0,-0.0444,-0.0855,-0.0062
+T,S3 k-means 8,0.7987,PM com normais,-0.0167,-0.0421,0.0117
+T,S3 k-means 8,0.7987,N0,-0.05,-0.0919,-0.0121
+T,S3 k-means 10,0.7898,PM com normais,-0.0257,-0.0443,-0.0086
+T,S3 k-means 10,0.7898,N0,-0.0589,-0.0948,-0.0293
+T+RH,PM com normais,0.6844,PM com normais,0.0,0.0,0.0
+T+RH,PM com normais,0.6844,N0,0.0415,0.0143,0.0669
+T+RH,N0,0.6429,PM com normais,-0.0415,-0.0669,-0.0143
+T+RH,N0,0.6429,N0,0.0,0.0,0.0
+T+RH,N1 Köppen,0.6085,PM com normais,-0.076,-0.092,-0.0612
+T+RH,N1 Köppen,0.6085,N0,-0.0344,-0.0544,-0.0166
+T+RH,N2 bioma,0.6153,PM com normais,-0.0691,-0.0854,-0.0528
+T+RH,N2 bioma,0.6153,N0,-0.0276,-0.05,-0.0084
+T+RH,N3 k-means 4,0.6127,PM com normais,-0.0717,-0.0852,-0.0586
+T+RH,N3 k-means 4,0.6127,N0,-0.0302,-0.0524,-0.0115
+T+RH,N3 k-means 6,0.6099,PM com normais,-0.0746,-0.0907,-0.0587
+T+RH,N3 k-means 6,0.6099,N0,-0.0331,-0.0543,-0.0159
+T+RH,N3 k-means 8,0.604,PM com normais,-0.0804,-0.0956,-0.0659
+T+RH,N3 k-means 8,0.604,N0,-0.0389,-0.0597,-0.0217
+T+RH,N3 k-means 10,0.5998,PM com normais,-0.0846,-0.0991,-0.0718
+T+RH,N3 k-means 10,0.5998,N0,-0.0431,-0.064,-0.025
+T+RH,N4 normais,0.5818,PM com normais,-0.1026,-0.116,-0.0906
+T+RH,N4 normais,0.5818,N0,-0.0611,-0.0864,-0.0398
+T+RH,N5 normais + correção do PM,0.5877,PM com normais,-0.0967,-0.1108,-0.083
+T+RH,N5 normais + correção do PM,0.5877,N0,-0.0552,-0.0789,-0.0359
+T+RH,S1 Köppen,0.6408,PM com normais,-0.0436,-0.0685,-0.0185
+T+RH,S1 Köppen,0.6408,N0,-0.0021,-0.0213,0.0141
+T+RH,S2 bioma,0.6354,PM com normais,-0.0491,-0.0672,-0.0297
+T+RH,S2 bioma,0.6354,N0,-0.0076,-0.0299,0.0119
+T+RH,S3 k-means 4,0.6285,PM com normais,-0.056,-0.0701,-0.0416
+T+RH,S3 k-means 4,0.6285,N0,-0.0144,-0.0375,0.0063
+T+RH,S3 k-means 6,0.6318,PM com normais,-0.0527,-0.0696,-0.0338
+T+RH,S3 k-means 6,0.6318,N0,-0.0112,-0.0345,0.0086
+T+RH,S3 k-means 8,0.6254,PM com normais,-0.0591,-0.074,-0.0423
+T+RH,S3 k-means 8,0.6254,N0,-0.0175,-0.0397,0.0017
+T+RH,S3 k-means 10,0.628,PM com normais,-0.0565,-0.0717,-0.0422
+T+RH,S3 k-means 10,0.628,N0,-0.015,-0.0372,0.0049
+T+Rs,PM com normais,0.4553,PM com normais,0.0,0.0,0.0
+T+Rs,PM com normais,0.4553,N0,-0.0188,-0.0444,0.0064
+T+Rs,N0,0.4741,PM com normais,0.0188,-0.0064,0.0444
+T+Rs,N0,0.4741,N0,0.0,0.0,0.0
+T+Rs,N1 Köppen,0.4362,PM com normais,-0.0191,-0.0324,-0.005
+T+Rs,N1 Köppen,0.4362,N0,-0.0379,-0.0599,-0.0171
+T+Rs,N2 bioma,0.4312,PM com normais,-0.0241,-0.037,-0.0109
+T+Rs,N2 bioma,0.4312,N0,-0.0429,-0.0656,-0.0199
+T+Rs,N3 k-means 4,0.4299,PM com normais,-0.0254,-0.0379,-0.0116
+T+Rs,N3 k-means 4,0.4299,N0,-0.0442,-0.066,-0.0232
+T+Rs,N3 k-means 6,0.4319,PM com normais,-0.0234,-0.0361,-0.0095
+T+Rs,N3 k-means 6,0.4319,N0,-0.0422,-0.0635,-0.0219
+T+Rs,N3 k-means 8,0.4254,PM com normais,-0.0299,-0.0436,-0.0149
+T+Rs,N3 k-means 8,0.4254,N0,-0.0487,-0.0726,-0.0258
+T+Rs,N3 k-means 10,0.4211,PM com normais,-0.0342,-0.0467,-0.0194
+T+Rs,N3 k-means 10,0.4211,N0,-0.053,-0.0764,-0.0308
+T+Rs,N4 normais,0.3899,PM com normais,-0.0654,-0.0808,-0.0488
+T+Rs,N4 normais,0.3899,N0,-0.0842,-0.115,-0.0562
+T+Rs,N5 normais + correção do PM,0.3879,PM com normais,-0.0674,-0.083,-0.051
+T+Rs,N5 normais + correção do PM,0.3879,N0,-0.0862,-0.1183,-0.0568
+T+Rs,S1 Köppen,0.4495,PM com normais,-0.0058,-0.0204,0.0094
+T+Rs,S1 Köppen,0.4495,N0,-0.0246,-0.0451,-0.0046
+T+Rs,S2 bioma,0.4459,PM com normais,-0.0094,-0.0244,0.0077
+T+Rs,S2 bioma,0.4459,N0,-0.0282,-0.0523,-0.0027
+T+Rs,S3 k-means 4,0.4416,PM com normais,-0.0137,-0.0253,-0.0012
+T+Rs,S3 k-means 4,0.4416,N0,-0.0325,-0.0524,-0.0135
+T+Rs,S3 k-means 6,0.4459,PM com normais,-0.0094,-0.0223,0.0041
+T+Rs,S3 k-means 6,0.4459,N0,-0.0282,-0.0488,-0.0088
+T+Rs,S3 k-means 8,0.4408,PM com normais,-0.0146,-0.0302,0.0031
+T+Rs,S3 k-means 8,0.4408,N0,-0.0334,-0.0604,-0.0103
+T+Rs,S3 k-means 10,0.4426,PM com normais,-0.0127,-0.0269,0.0048
+T+Rs,S3 k-means 10,0.4426,N0,-0.0315,-0.0529,-0.0105
+T+RH+u2,PM com normais,0.5743,PM com normais,0.0,0.0,0.0
+T+RH+u2,PM com normais,0.5743,N0,0.0924,0.0825,0.1055
+T+RH+u2,N0,0.4819,PM com normais,-0.0924,-0.1055,-0.0825
+T+RH+u2,N0,0.4819,N0,0.0,0.0,0.0
+T+RH+u2,N1 Köppen,0.477,PM com normais,-0.0973,-0.1106,-0.0868
+T+RH+u2,N1 Köppen,0.477,N0,-0.0049,-0.0104,-0.001
+T+RH+u2,N2 bioma,0.4785,PM com normais,-0.0958,-0.1087,-0.0859
+T+RH+u2,N2 bioma,0.4785,N0,-0.0034,-0.0063,-0.0009
+T+RH+u2,N3 k-means 4,0.4794,PM com normais,-0.0949,-0.1067,-0.0852
+T+RH+u2,N3 k-means 4,0.4794,N0,-0.0025,-0.0059,0.0005
+T+RH+u2,N3 k-means 6,0.4777,PM com normais,-0.0966,-0.1096,-0.0866
+T+RH+u2,N3 k-means 6,0.4777,N0,-0.0042,-0.0072,-0.0018
+T+RH+u2,N3 k-means 8,0.4775,PM com normais,-0.0968,-0.1097,-0.0869
+T+RH+u2,N3 k-means 8,0.4775,N0,-0.0044,-0.0078,-0.0017
+T+RH+u2,N3 k-means 10,0.4761,PM com normais,-0.0982,-0.1111,-0.0883
+T+RH+u2,N3 k-means 10,0.4761,N0,-0.0058,-0.0106,-0.0021
+T+RH+u2,N4 normais,0.4652,PM com normais,-0.1091,-0.1223,-0.0986
+T+RH+u2,N4 normais,0.4652,N0,-0.0167,-0.0228,-0.0118
+T+RH+u2,N5 normais + correção do PM,0.4684,PM com normais,-0.1059,-0.1188,-0.095
+T+RH+u2,N5 normais + correção do PM,0.4684,N0,-0.0135,-0.0201,-0.0086
+T+RH+u2,S1 Köppen,0.4958,PM com normais,-0.0785,-0.0923,-0.0657
+T+RH+u2,S1 Köppen,0.4958,N0,0.014,0.0051,0.0222
+T+RH+u2,S2 bioma,0.4915,PM com normais,-0.0828,-0.0962,-0.0706
+T+RH+u2,S2 bioma,0.4915,N0,0.0096,0.0024,0.0173
+T+RH+u2,S3 k-means 4,0.4878,PM com normais,-0.0865,-0.0979,-0.0764
+T+RH+u2,S3 k-means 4,0.4878,N0,0.0059,0.0001,0.0119
+T+RH+u2,S3 k-means 6,0.4918,PM com normais,-0.0825,-0.0951,-0.0719
+T+RH+u2,S3 k-means 6,0.4918,N0,0.01,0.0053,0.0142
+T+RH+u2,S3 k-means 8,0.4906,PM com normais,-0.0837,-0.0961,-0.0735
+T+RH+u2,S3 k-means 8,0.4906,N0,0.0087,0.0037,0.0137
+T+RH+u2,S3 k-means 10,0.4939,PM com normais,-0.0804,-0.0924,-0.0705
+T+RH+u2,S3 k-means 10,0.4939,N0,0.0121,0.0059,0.0177
+T+RH+Rs,PM com normais,0.3182,PM com normais,0.0,0.0,0.0
+T+RH+Rs,PM com normais,0.3182,N0,-0.0398,-0.0566,-0.0249
+T+RH+Rs,N0,0.358,PM com normais,0.0398,0.0249,0.0566
+T+RH+Rs,N0,0.358,N0,0.0,0.0,0.0
+T+RH+Rs,N1 Köppen,0.3426,PM com normais,0.0244,0.0137,0.0372
+T+RH+Rs,N1 Köppen,0.3426,N0,-0.0154,-0.029,-0.0017
+T+RH+Rs,N2 bioma,0.335,PM com normais,0.0169,0.0095,0.0247
+T+RH+Rs,N2 bioma,0.335,N0,-0.023,-0.0391,-0.008
+T+RH+Rs,N3 k-means 4,0.3362,PM com normais,0.018,0.011,0.0254
+T+RH+Rs,N3 k-means 4,0.3362,N0,-0.0218,-0.0376,-0.0073
+T+RH+Rs,N3 k-means 6,0.336,PM com normais,0.0179,0.0097,0.0267
+T+RH+Rs,N3 k-means 6,0.336,N0,-0.022,-0.0366,-0.0086
+T+RH+Rs,N3 k-means 8,0.3297,PM com normais,0.0115,0.0029,0.0212
+T+RH+Rs,N3 k-means 8,0.3297,N0,-0.0283,-0.0438,-0.0145
+T+RH+Rs,N3 k-means 10,0.3283,PM com normais,0.0101,0.0027,0.0169
+T+RH+Rs,N3 k-means 10,0.3283,N0,-0.0297,-0.045,-0.0166
+T+RH+Rs,N4 normais,0.3158,PM com normais,-0.0024,-0.0093,0.0043
+T+RH+Rs,N4 normais,0.3158,N0,-0.0422,-0.0574,-0.0279
+T+RH+Rs,N5 normais + correção do PM,0.3108,PM com normais,-0.0073,-0.0139,-0.0005
+T+RH+Rs,N5 normais + correção do PM,0.3108,N0,-0.0472,-0.0637,-0.0317
+T+RH+Rs,S1 Köppen,0.3532,PM com normais,0.0351,0.0216,0.0517
+T+RH+Rs,S1 Köppen,0.3532,N0,-0.0048,-0.0182,0.0089
+T+RH+Rs,S2 bioma,0.3437,PM com normais,0.0255,0.0152,0.037
+T+RH+Rs,S2 bioma,0.3437,N0,-0.0143,-0.0311,0.0016
+T+RH+Rs,S3 k-means 4,0.3408,PM com normais,0.0226,0.0139,0.0322
+T+RH+Rs,S3 k-means 4,0.3408,N0,-0.0172,-0.0338,-0.0017
+T+RH+Rs,S3 k-means 6,0.3472,PM com normais,0.0291,0.0182,0.0414
+T+RH+Rs,S3 k-means 6,0.3472,N0,-0.0107,-0.0287,0.0053
+T+RH+Rs,S3 k-means 8,0.3455,PM com normais,0.0273,0.0154,0.0402
+T+RH+Rs,S3 k-means 8,0.3455,N0,-0.0125,-0.0324,0.0046
+T+RH+Rs,S3 k-means 10,0.3435,PM com normais,0.0253,0.0161,0.0357
+T+RH+Rs,S3 k-means 10,0.3435,N0,-0.0145,-0.0323,0.0021

@@ -27,6 +27,7 @@ estrutura = importlib.import_module("07_estrutura")
 N_AMOSTRA, SEMENTE = 200_000, 2026
 NOMES = ["arvores", "profundidade", "taxa", "linhas", "colunas"]
 GRADE = [(100, 200, 400, 700, 1000), (2, 3, 5, 7, 9), (0.02, 0.05, 0.10, 0.20), (0.70, 0.85, 1.00), (0.70, 1.00)]
+CORRIGE_PM = {"T+RH+Rs"}  # estrutura N5 (corrige o PM com vento normal); nos outros conjuntos, N4 (etapa 3)
 PADRAO = (400, 6, 0.05, 0.85, 0.85)  # o XGBoost sem otimização da etapa 3
 
 
@@ -60,7 +61,11 @@ class Objetivo:
         X = estrutura.entradas(d, e, conj)
         X[estrutura.NORMAIS] = e[estrutura.NORMAIS].to_numpy("float32")[d.est]
         X["u2_normal_mes"] = estrutura.u2_normal(d, e).astype("float32")
-        y, dobra = d.ETo.to_numpy(), e.dobra3.to_numpy()[d.est]
+        y = d.ETo.to_numpy()
+        if conj in CORRIGE_PM:  # o erro da correção é o próprio erro da ETo
+            X["PM"] = estrutura.pm_com_normais(d, e, conj, None)
+            y = y - X["PM"].to_numpy()
+        dobra = e.dobra3.to_numpy()[d.est]
         self.dobras = []
         for k in range(3):
             tr = xgb.QuantileDMatrix(X[dobra != k], y[dobra != k])
@@ -114,7 +119,7 @@ def rodar(conj, metodo, semente, dados, saida, limite_min):
         print(f"limite de tempo: {len(f.valores)} avaliações salvas; repita para continuar")
         return
     assert f.pedidos == 600
-    r = dict(conjunto=conj, metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
+    r = dict(conjunto=conj, estrutura="N5" if conj in CORRIGE_PM else "N4", metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
              combinacoes_distintas=len(f.valores), parametros=dict(zip(NOMES, melhor)), troca=r["troca"],
              historico=[float(v) for v in r["historico"]], minutos_ultima_execucao=round((time.time() - t) / 60, 1))
     (Path(saida) / f"{nome}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
