@@ -1,0 +1,6 @@
+agrometeorologiapy==1.6.0
+numpy
+optuna
+pandas
+pyarrow
+xgboost==3.5.0

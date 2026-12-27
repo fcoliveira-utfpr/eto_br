@@ -1,0 +1,145 @@
+"""Etapa 4: compara os otimizadores de hiperparâmetros do XGBoost (seção 9 do plano).
+
+    python scripts/08_otimizar.py --preparar DESTINO.parquet      # amostra do desenvolvimento (local)
+    python scripts/08_otimizar.py --rodar T WOA-CSO 1 --dados X.parquet --saida PASTA [--limite-min 330]
+    python scripts/08_otimizar.py --cronometrar T --dados X.parquet
+
+A função objetivo é a média do RMSE em 3 dobras espaciais. Cada avaliação vai para um CSV; se o trabalho
+parar no limite de tempo, repetir o comando refaz o caminho com os valores já calculados e continua.
+"""
+import argparse
+import importlib
+import itertools
+import json
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from comum import RAIZ, ler  # noqa: E402
+from otimizacao.metaheuristicas import otimizar  # noqa: E402
+
+estrutura = importlib.import_module("07_estrutura")
+N_AMOSTRA, SEMENTE = 200_000, 2026
+NOMES = ["arvores", "profundidade", "taxa", "linhas", "colunas"]
+GRADE = [(100, 200, 400, 700, 1000), (2, 3, 5, 7, 9), (0.02, 0.05, 0.10, 0.20), (0.70, 0.85, 1.00), (0.70, 1.00)]
+PADRAO = (400, 6, 0.05, 0.85, 0.85)  # o XGBoost sem otimização da etapa 3
+
+
+class TempoEsgotado(Exception):
+    pass
+
+
+def decodificar(x):
+    """Ponto do cubo [0, 1]^5 -> hiperparâmetros; taxa em escala logarítmica, inteiros arredondados."""
+    return (int(round(100 + 900 * x[0])), int(round(2 + 7 * x[1])), round(float(0.02 * 10 ** x[2]), 6),
+            round(float(0.7 + 0.3 * x[3]), 5), round(float(0.7 + 0.3 * x[4]), 5))
+
+
+def preparar(destino):
+    d, e = ler("desenvolvimento")
+    d = d.iloc[estrutura.amostra(d, e, N_AMOSTRA, np.random.default_rng(SEMENTE))]
+    d = d.assign(cod_estacao=e.cod_estacao.to_numpy()[d.est]).drop(columns="est")
+    d[["cod_estacao", *d.columns.drop("cod_estacao")]].to_parquet(destino, index=False, compression="zstd")
+    print(len(d), "registros,", d.cod_estacao.nunique(), "estações,", d.data.min().date(), "a", d.data.max().date(),
+          round(Path(destino).stat().st_size / 1e6, 1), "MB")
+
+
+class Objetivo:
+    """RMSE médio em 3 dobras espaciais, com registro de cada avaliação em CSV."""
+
+    def __init__(self, dados, conj, registro=None, limite_s=np.inf):
+        e = pd.read_csv(RAIZ / "estacoes_regioes.csv", dtype={"cod_estacao": str})
+        d = pd.read_parquet(dados)
+        d["est"] = pd.Index(e.cod_estacao).get_indexer(d.cod_estacao)
+        assert (d.est >= 0).all() and (e.teste.to_numpy()[d.est] == 0).all() and d.data.dt.year.max() <= 2015
+        X = estrutura.entradas(d, e, conj)
+        X[estrutura.NORMAIS] = e[estrutura.NORMAIS].to_numpy("float32")[d.est]
+        X["u2_normal_mes"] = estrutura.u2_normal(d, e).astype("float32")
+        y, dobra = d.ETo.to_numpy(), e.dobra3.to_numpy()[d.est]
+        self.dobras = []
+        for k in range(3):
+            tr = xgb.QuantileDMatrix(X[dobra != k], y[dobra != k])
+            self.dobras.append((tr, xgb.DMatrix(X[dobra == k]), y[dobra == k]))
+        self.registro, self.fim, self.pedidos, self.ajustes = registro, time.time() + limite_s, 0, 0
+        self.valores = {}
+        if registro and Path(registro).exists():
+            r = pd.read_csv(registro)
+            self.valores = {(int(a), int(b), float(c), float(l), float(m)): v
+                            for a, b, c, l, m, v in r[NOMES + ["rmse"]].itertuples(index=False)}
+
+    def um(self, p):
+        self.pedidos += 1
+        if p not in self.valores:
+            if time.time() > self.fim:
+                raise TempoEsgotado
+            par = dict(max_depth=p[1], learning_rate=p[2], subsample=p[3], colsample_bytree=p[4], min_child_weight=1,
+                       gamma=0, reg_alpha=0, reg_lambda=1, tree_method="hist", objective="reg:squarederror",
+                       seed=SEMENTE, verbosity=0)
+            erros = [np.sqrt(np.mean((xgb.train(par, tr, p[0]).predict(va) - y) ** 2)) for tr, va, y in self.dobras]
+            self.valores[p] = float(np.mean(erros))
+            self.ajustes += 1
+            if self.registro:
+                novo = not Path(self.registro).exists()
+                with open(self.registro, "a") as f:
+                    if novo:
+                        f.write(",".join(NOMES + ["rmse"]) + "\n")
+                    f.write(",".join(map(repr, (*p, self.valores[p]))) + "\n")
+        return self.valores[p]
+
+    def __call__(self, X):
+        return np.array([self.um(decodificar(x)) for x in X])
+
+
+def rodar(conj, metodo, semente, dados, saida, limite_min):
+    Path(saida).mkdir(parents=True, exist_ok=True)
+    nome = f"{conj}_{metodo}_{semente}".replace("+", "-").replace("ó", "o")
+    t = time.time()
+    f = Objetivo(dados, conj, Path(saida) / f"{nome}.csv", limite_min * 60)
+    try:
+        padrao = f.um(PADRAO)
+        f.pedidos = 0
+        if metodo == "grade":
+            v = [f.um(p) for p in itertools.product(*GRADE)]
+            r = dict(f=min(v), historico=np.minimum.accumulate(v)[29::30].tolist(), troca=None)
+            melhor = list(itertools.product(*GRADE))[int(np.argmin(v))]
+        else:
+            r = otimizar(metodo, f, len(NOMES), semente)
+            melhor = decodificar(r.pop("x"))
+    except TempoEsgotado:
+        print(f"limite de tempo: {len(f.valores)} avaliações salvas; repita para continuar")
+        return
+    assert f.pedidos == 600
+    r = dict(conjunto=conj, metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
+             combinacoes_distintas=len(f.valores), parametros=dict(zip(NOMES, melhor)), troca=r["troca"],
+             historico=[float(v) for v in r["historico"]], minutos_ultima_execucao=round((time.time() - t) / 60, 1))
+    (Path(saida) / f"{nome}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
+    print(json.dumps({k: v for k, v in r.items() if k != "historico"}, ensure_ascii=False))
+
+
+def cronometrar(conj, dados):
+    f = Objetivo(dados, conj)
+    for p in (PADRAO, (100, 2, .2, .7, .7), (550, 5, .06, .85, .85), (1000, 7, .05, .85, .85), (1000, 9, .02, 1.0, 1.0)):
+        t = time.time()
+        print(p, f"RMSE {f.um(p):.4f}", f"{time.time() - t:.1f} s", flush=True)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--preparar")
+    ap.add_argument("--rodar", nargs=3, metavar=("CONJUNTO", "METODO", "SEMENTE"))
+    ap.add_argument("--cronometrar")
+    ap.add_argument("--dados")
+    ap.add_argument("--saida", default="resultados")
+    ap.add_argument("--limite-min", type=float, default=330)
+    a = ap.parse_args()
+    if a.preparar:
+        preparar(a.preparar)
+    elif a.cronometrar:
+        cronometrar(a.cronometrar, a.dados)
+    else:
+        rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, a.limite_min)
