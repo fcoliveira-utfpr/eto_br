@@ -1,0 +1,16 @@
+regra,registros,pct_do_inicial
+estações-dia completas,5130606,100.0
+Tmin >= Tmax,16,0.0
+Tmin < -15 ou Tmax > 47,0,0.0
+RH fora de 5-100,0,0.0
+"Rs < 0,03 Ra",5,0.0
+"Rs > 1,05 Rso",2261,0.04
+u2 fora de 0-15,0,0.0
+sensor travado Rs,269,0.01
+sensor travado RH,33,0.0
+sensor travado u2,47762,0.93
+altitude difere mais de 100 m do GLO-30,18722,0.36
+ETo negativa,0,0.0
+estação com menos de 365 dias,5090,0.1
+estações-dia mantidas,5058479,98.59
+estações mantidas,965,0.02

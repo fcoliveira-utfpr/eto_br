@@ -1,0 +1,14 @@
+agrometeorologiapy==1.6.0
+earthengine-api
+geopandas
+h5netcdf
+h5py
+numpy
+optuna
+pandas
+pyarrow
+rasterio
+scikit-learn
+scipy
+xarray
+xgboost

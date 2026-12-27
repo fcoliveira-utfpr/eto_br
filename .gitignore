@@ -6,3 +6,7 @@ __pycache__/
 # ficam só no computador
 plan.md
 refs/
+dados/bruto/
+.venv/
+dados/treino/
+dados/clim/
