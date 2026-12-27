@@ -1,0 +1,34 @@
+name: Altitude 30 m
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: dem30
+env:
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  blocos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy rasterio
+      - run: python scripts/02_publicar_dem.py --parte ${{ matrix.parte }} --partes 6
+  manifesto:
+    needs: blocos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy rasterio
+      - run: python scripts/02_publicar_dem.py --manifesto
