@@ -398,6 +398,30 @@ def intervalos():
     salvar(fig, "result_13_structure_intervals")
 
 
+def validacao():
+    """Compara as validações espacial, temporal e espaço-temporal, com a PM como referência."""
+    t = pd.read_csv(DADOS / "validacao_cruzada.csv")
+    q = {"espacial": ("Spatial (new sites)", AZUL), "temporal": ("Temporal (new years)", AMARELO), "espaço-temporal": ("Spatiotemporal (both)", VERDE)}
+    fig, axs = plt.subplots(1, 2, figsize=(8.6, 3.1), gridspec_kw=dict(wspace=.2))
+    x = np.arange(len(CENARIOS))
+    for i, (k, (_, cor)) in enumerate(q.items()):
+        s, xi = t[t.esquema == k].set_index("conjunto").loc[list(CENARIOS)], x + (i - 1) * .27
+        axs[0].bar(xi, s.RMSE, .25, color=cor, ec=TINTA, lw=.5, yerr=[s.RMSE - s.ic_inf, s.ic_sup - s.RMSE], error_kw=dict(lw=.9, capsize=2))
+        axs[1].bar(xi, s.R2, .25, color=cor, ec=TINTA, lw=.5)
+        for ax, v in zip(axs, (s.RMSE_PM, s.R2_PM)):
+            ax.hlines(v, xi - .125, xi + .125, color=VERMELHO, lw=2, zorder=4)
+    axs[1].axhline(.9, color=TINTA, lw=.9, ls=(0, (5, 3)))
+    axs[0].set(ylabel=METRICAS["RMSE"], ylim=(0, .95))
+    axs[1].set(ylabel=METRICAS["R2"], ylim=(0, 1.08))
+    for i, ax in enumerate(axs):
+        ax.set_xticks(x, [CURTO[c].replace(" + RH + ", " + RH\n+ ") for c in CENARIOS])
+        ax.grid(axis="y")
+        letra(ax, i, x=.015)
+    h = [Patch(fc=c, ec=TINTA, lw=.5) for _, c in q.values()] + [Line2D([], [], color=VERMELHO, lw=2), Line2D([], [], color=TINTA, lw=.9, ls=(0, (5, 3)))]
+    fig.legend(h, [n for n, _ in q.values()] + ["PM with normals", "Goal: R² = 0.90"], loc="upper center", ncol=5, bbox_to_anchor=(.5, 1.0), handlelength=1.4, columnspacing=1.4)
+    salvar(fig, "result_14_cross_validation")
+
+
 def dados_gerais():
     from comum import ler
     d, e = ler("desenvolvimento")
@@ -430,7 +454,7 @@ def disponibilidade():
 
 TODAS = dict(pm_x_xgb=pm_x_xgb, climas=climas, postos=postos, estruturas=estruturas, otimizadores=otimizadores, taylor=taylor,
              dispersao=dispersao, series=series, shap=shap, memoria=memoria, erro_clima_mes=erro_clima_mes, vento=vento,
-             intervalos=intervalos, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
+             intervalos=intervalos, validacao=validacao, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
 if __name__ == "__main__":
     for k in sys.argv[1:] or TODAS:
         TODAS[k]()

@@ -84,7 +84,7 @@ def metodologia():
     q.caixa(6.6, 7.8, 2.3, 1.38, "Benchmarks", "Hargreaves-Samani\nPriestley-Taylor\nPM with missing\nvariables estimated", LAR)
     q.seta((2.55, 7.8), (2.85, 7.8))
     q.seta((5.45, 7.8), (5.15, 7.8))
-    q.secao(2.0, 6.88, "3. Hyperparameter search (600 evaluations, 5 seeds)", PETROLEO, 8)
+    q.secao(2.0, 6.88, "3. Hyperparameter search (600 evaluations, 5 seeds; WOA-CSO repeated with previous days)", PETROLEO, 8)
     coluna(q, 1.42, "Whale optimization (WOA)", MARINHO,
            ["Initialize 30 solutions", "Update a, A, C and p", "Encircling, spiral or\nrandom search", "Evaluate and keep best"], "Stop?", "Best parameters (WOA)")
     coluna(q, 4.0, "Chicken swarm (CSO)", PETROLEO,
@@ -100,13 +100,15 @@ def metodologia():
         if i:
             q.seta((x - 1.12, 2.35), (x - .75, 2.35), cor=ROXO)
     q.secao(.08, 1.88, "4. Final evaluation and use", OLIVA, 8)
-    for x, t, s, c in ((1.1, "Final fit", "all development data;\nprevious days as inputs\nwithout radiation", MARINHO),
-                       (3.03, "Single test", "new sites, new years\n(2016–2020)\nand both", LAR),
-                       (4.96, "Gridded inputs", "error expected with\nBR-DWGD data", OLIVA),
-                       (6.89, "agrometeorologiapy", "points, series and\non-demand maps\nat 30 m", PETROLEO)):
-        q.caixa(x, .82, 1.66, 1.08, t, s, c)
-        if x > 2:
-            q.seta((x - 1.1, .82), (x - .83, .82))
+    for i, (t, s, c) in enumerate((("Cross-validation", "new sites,\nnew years and both\n(development data)", MARINHO),
+                                   ("Final fit", "all development data;\nprevious days used\nwithout radiation", MARINHO),
+                                   ("Single test", "new sites, new years\n(2016–2020)\nand both", LAR),
+                                   ("Gridded inputs", "error expected with\nBR-DWGD data", OLIVA),
+                                   ("agrometeorologiapy", "points, series and\non-demand maps\nat 30 m", PETROLEO))):
+        x = .94 + i * 1.53
+        q.caixa(x, .82, 1.36, 1.08, t, s, c)
+        if i:
+            q.seta((x - .85, .82), (x - .68, .82))
     salvar(q.fig, "flowchart_01_framework")
 
 
@@ -122,6 +124,31 @@ def uso():
     salvar(q.fig, "flowchart_02_method_choice")
 
 
+def esquema_validacao():
+    """Partes do espaço (linhas) e do tempo (colunas) usadas em uma rodada de cada tipo de validação."""
+    anos = ["1961–77", "1978–95", "1996–06", "2007–11", "2012–15"]
+    cores = {"treino": "#a9c4e4", "teste": "#e0282b", "fora": "#ececec"}
+    fig, axs = plt.subplots(1, 3, figsize=(8.8, 2.9), sharey=True, gridspec_kw=dict(wspace=.08))
+    regra = (("Spatial: new sites", "5 rounds", lambda i, j: "teste" if i == 1 else "treino"),
+             ("Temporal: new years", "5 rounds", lambda i, j: "teste" if j == 3 else "treino"),
+             ("Spatiotemporal: both", "25 rounds", lambda i, j: "teste" if (i, j) == (1, 3) else "fora" if i == 1 or j == 3 else "treino"))
+    for k, (ax, (titulo, n, f)) in enumerate(zip(axs, regra)):
+        for i in range(5):
+            for j in range(5):
+                ax.add_patch(Rectangle((j, i), 1, 1, fc=cores[f(i, j)], ec="white", lw=2))
+        ax.set(xlim=(0, 5), ylim=(5, 0), title=f"({'abc'[k]}) {titulo} ({n})")
+        ax.set_xticks([j + .5 for j in range(5)], anos, fontsize=7.5)
+        ax.set_yticks([i + .5 for i in range(5)], [f"Fold {i + 1}" for i in range(5)])
+        ax.tick_params(length=0)
+        ax.spines[:].set_visible(False)
+    axs[0].set_ylabel("Station blocks (3° × 3°)")
+    axs[1].set_xlabel("Period")
+    fig.legend([Rectangle((0, 0), 1, 1, fc=c) for c in cores.values()], ["Training", "Validation", "Not used in this round"], loc="lower center",
+               ncol=3, bbox_to_anchor=(.5, -.13), handlelength=1.2)
+    salvar(fig, "flowchart_03_cross_validation")
+
+
 if __name__ == "__main__":
     metodologia()
     uso()
+    esquema_validacao()
