@@ -18,7 +18,7 @@ O nome do bloco traz o canto sudoeste: `dem30_S26_W052.tif` cobre de 26° S a 25
 - `scripts/`: etapas do projeto, na ordem dos números.
 - `otimizacao/`: WOA-CSO e os outros otimizadores.
 - `code/`: código das figuras. `python code/mapas.py`, `code/graficos.py` e `code/fluxogramas.py`; `code/prever_desenvolvimento.py` gera antes as previsões fora do treino.
-- `figures/`: figuras em PNG (300 dpi), com texto em inglês.
+- `figures/`: figuras em PNG (300 dpi), com texto em inglês. `map_*`, `flowchart_*`, `data_*` (dados) e `result_*` (validação espacial no desenvolvimento; o teste final ainda não foi aberto).
 
 ## Scripts
 

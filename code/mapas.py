@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xarray as xr
-from estilo import AZUL, CENARIOS, DADOS, DIV, LARANJA, SEQ, SEQ2, TINTA, TINTA2, num, salvar
+from estilo_mapas import AZUL, CENARIOS, DADOS, DIV, LARANJA, SEQ, SEQ2, TINTA, TINTA2, num, salvar
 from matplotlib.colors import BoundaryNorm, ListedColormap
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
