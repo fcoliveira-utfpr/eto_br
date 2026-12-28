@@ -422,6 +422,38 @@ def validacao():
     salvar(fig, "result_14_cross_validation")
 
 
+def eto_projeto():
+    """Erro da ETo de projeto (P80 da maior média decendial do ano) nas estações."""
+    t = pd.read_csv(DADOS / "eto_projeto_estacoes.csv")
+    q = {"pm": ("PM with normals", AZUL), "xgb": ("XGBoost", VERMELHO), "xgb_corrigido": ("XGBoost with peak correction", VERDE)}
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(8.8, 3.3), gridspec_kw=dict(width_ratios=(2, 1), wspace=.2))
+    ax.axhspan(-10, 10, color="#f0f0f0", zorder=0)
+    ax.axhline(0, color=TINTA, lw=.9, ls=(0, (5, 3)))
+    for i, (k, (_, cor)) in enumerate(q.items()):
+        v = [((s[k] / s.obs - 1) * 100).to_numpy() for s in (t[t.conjunto == c] for c in CINCO)]
+        b = ax.boxplot(v, positions=np.arange(5) + (i - 1) * .27, widths=.22, whis=(5, 95), showfliers=False, patch_artist=True,
+                       showmeans=True, medianprops=dict(color=TINTA, lw=1), meanprops=dict(marker="D", ms=3.5, mfc="white", mec=TINTA, mew=.7))
+        for c in b["boxes"]:
+            c.set(facecolor=cor, edgecolor=TINTA, lw=.6)
+        for c in b["whiskers"] + b["caps"]:
+            c.set(color=TINTA, lw=.7)
+    ax.set_xticks(range(5), [CURTO[c] for c in CINCO])
+    ax.set(ylabel="Error in P80 design ETo (%)", xlabel="Input scenario", xlim=(-.5, 4.5))
+    eixo_num(ax.yaxis, 0)
+    s = t[t.conjunto == "T"]
+    for k in ("xgb", "xgb_corrigido"):
+        bx.scatter(s.obs, s[k], s=11, color=q[k][1], ec="white", lw=.3, alpha=.85, zorder=3)
+    lim = (3.8, 9.3)
+    bx.plot(lim, lim, color=TINTA, lw=.9, ls=(0, (5, 3)))
+    bx.set(xlim=lim, ylim=lim, xlabel="Reference P80 (mm d⁻¹)", ylabel="Estimated P80 (mm d⁻¹)")
+    bx.set_aspect("equal")
+    letra(ax, 0, x=.015)
+    letra(bx, 1, y=.97)
+    bx.text(.97, .04, "Scenario T", transform=bx.transAxes, ha="right", va="bottom")
+    fig.legend([Patch(fc=c, ec=TINTA, lw=.5) for _, c in q.values()], [n for n, _ in q.values()], loc="upper center", ncol=3, bbox_to_anchor=(.5, 1.0), handlelength=1.4)
+    salvar(fig, "result_15_design_eto")
+
+
 def dados_gerais():
     from comum import ler
     d, e = ler("desenvolvimento")
@@ -454,7 +486,7 @@ def disponibilidade():
 
 TODAS = dict(pm_x_xgb=pm_x_xgb, climas=climas, postos=postos, estruturas=estruturas, otimizadores=otimizadores, taylor=taylor,
              dispersao=dispersao, series=series, shap=shap, memoria=memoria, erro_clima_mes=erro_clima_mes, vento=vento,
-             intervalos=intervalos, validacao=validacao, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
+             intervalos=intervalos, validacao=validacao, eto_projeto=eto_projeto, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
 if __name__ == "__main__":
     for k in sys.argv[1:] or TODAS:
         TODAS[k]()
