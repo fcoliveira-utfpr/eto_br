@@ -13,6 +13,11 @@ on:
       metodos:
         description: "métodos (JSON)"
         default: '["WOA-CSO", "WOA", "CSO", "aleatória", "bayesiana", "grade"]'
+      versao:
+        description: "v1: só o dia; v2: com dias anteriores e limites amplos"
+        type: choice
+        options: [v1, v2]
+        default: v1
 permissions:
   contents: write
 env:
@@ -50,27 +55,28 @@ jobs:
       CONJUNTO: ${{ matrix.conjunto }}
       METODO: ${{ matrix.metodo }}
       SEMENTE: ${{ matrix.semente }}
+      VERSAO: ${{ inputs.versao }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements-otimizacao.txt
-      - run: gh release download treino-v1 -R "$R" -p treino_amostra.parquet
+      - run: gh release download "treino-$VERSAO" -R "$R" -p treino_amostra.parquet
       - name: Recuperar avaliações anteriores
         run: |
           mkdir -p resultados
           nome=$(echo "${CONJUNTO}_${METODO}_${SEMENTE}" | sed 's/+/-/g; s/ó/o/g')
           echo "NOME=$nome" >> "$GITHUB_ENV"
-          gh release download otimizacao-v1 -R "$R" -p "$nome.*" -D resultados || echo "primeira execução"
+          gh release download "otimizacao-$VERSAO" -R "$R" -p "$nome.*" -D resultados || echo "primeira execução"
       - run: |
           if [ -f "resultados/$NOME.json" ]; then echo "já concluído"; exit 0; fi
-          python scripts/08_otimizar.py --rodar "$CONJUNTO" "$METODO" "$SEMENTE" --dados treino_amostra.parquet --saida resultados --limite-min 330
+          python scripts/08_otimizar.py --rodar "$CONJUNTO" "$METODO" "$SEMENTE" --dados treino_amostra.parquet --saida resultados --limite-min 330 $([ "$VERSAO" = v2 ] && echo --memoria)
       - name: Guardar resultados
         if: always()
         run: |
           for k in 1 2 3 4 5; do
-            gh release upload otimizacao-v1 resultados/$NOME.* -R "$R" --clobber && exit 0
+            gh release upload "otimizacao-$VERSAO" resultados/$NOME.* -R "$R" --clobber && exit 0
             sleep $((k * 20))
           done
           exit 1

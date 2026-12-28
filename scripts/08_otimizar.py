@@ -6,6 +6,9 @@
 
 A função objetivo é a média do RMSE em 3 dobras espaciais. Cada avaliação vai para um CSV; se o trabalho
 parar no limite de tempo, repetir o comando refaz o caminho com os valores já calculados e continua.
+
+Com --memoria, usa as entradas dos dias anteriores (T, T+RH e T+RH+u2) e limites mais amplos para taxa, linhas
+e colunas, porque vários ótimos da primeira busca caíram na borda. Exige a amostra v2, que traz essas colunas.
 """
 import argparse
 import importlib
@@ -23,12 +26,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from comum import RAIZ, ler  # noqa: E402
 from otimizacao.metaheuristicas import otimizar  # noqa: E402
 
-estrutura = importlib.import_module("07_estrutura")
+estrutura, mem = importlib.import_module("07_estrutura"), importlib.import_module("09_memoria")
 N_AMOSTRA, SEMENTE = 200_000, 2026
 NOMES = ["arvores", "profundidade", "taxa", "linhas", "colunas"]
 GRADE = [(100, 200, 400, 700, 1000), (2, 3, 5, 7, 9), (0.02, 0.05, 0.10, 0.20), (0.70, 0.85, 1.00), (0.70, 1.00)]
 CORRIGE_PM = {"T+RH+Rs"}  # estrutura N5 (corrige o PM com vento normal); nos outros conjuntos, N4 (etapa 3)
 PADRAO = (400, 6, 0.05, 0.85, 0.85)  # o XGBoost sem otimização da etapa 3
+
+
+LIMITES = dict(taxa=(0.02, 0.2), linhas=(0.7, 1.0), colunas=(0.7, 1.0))
+LIMITES_AMPLOS = dict(taxa=(0.005, 0.2), linhas=(0.4, 1.0), colunas=(0.2, 1.0))
+VAR_MEMORIA = ["Tmed", "amplitude", "RH", "u2"]
 
 
 class TempoEsgotado(Exception):
@@ -37,13 +45,18 @@ class TempoEsgotado(Exception):
 
 def decodificar(x):
     """Ponto do cubo [0, 1]^5 -> hiperparâmetros; taxa em escala logarítmica, inteiros arredondados."""
-    return (int(round(100 + 900 * x[0])), int(round(2 + 7 * x[1])), round(float(0.02 * 10 ** x[2]), 6),
-            round(float(0.7 + 0.3 * x[3]), 5), round(float(0.7 + 0.3 * x[4]), 5))
+    (a, b), (c, d), (e, f) = LIMITES["taxa"], LIMITES["linhas"], LIMITES["colunas"]
+    return (int(round(100 + 900 * x[0])), int(round(2 + 7 * x[1])), round(float(a * (b / a) ** x[2]), 6),
+            round(float(c + (d - c) * x[3]), 5), round(float(e + (f - e) * x[4]), 5))
 
 
 def preparar(destino):
     d, e = ler("desenvolvimento")
-    d = d.iloc[estrutura.amostra(d, e, N_AMOSTRA, np.random.default_rng(SEMENTE))]
+    d["amplitude"], d["Tmed"] = d.Tmax - d.Tmin, (d.Tmax + d.Tmin) / 2
+    g, dia = mem.grades(d, VAR_MEMORIA)
+    i = estrutura.amostra(d, e, N_AMOSTRA, np.random.default_rng(SEMENTE))
+    d = d.iloc[i].drop(columns=["amplitude", "Tmed"]).reset_index(drop=True)
+    d = d.join(mem.memoria(g, d.est.to_numpy(), dia[i], False).round(3))
     d = d.assign(cod_estacao=e.cod_estacao.to_numpy()[d.est]).drop(columns="est")
     d[["cod_estacao", *d.columns.drop("cod_estacao")]].to_parquet(destino, index=False, compression="zstd")
     print(len(d), "registros,", d.cod_estacao.nunique(), "estações,", d.data.min().date(), "a", d.data.max().date(),
@@ -53,7 +66,7 @@ def preparar(destino):
 class Objetivo:
     """RMSE médio em 3 dobras espaciais, com registro de cada avaliação em CSV."""
 
-    def __init__(self, dados, conj, registro=None, limite_s=np.inf):
+    def __init__(self, dados, conj, registro=None, limite_s=np.inf, memoria=False):
         e = pd.read_csv(RAIZ / "estacoes_regioes.csv", dtype={"cod_estacao": str})
         d = pd.read_parquet(dados)
         d["est"] = pd.Index(e.cod_estacao).get_indexer(d.cod_estacao)
@@ -61,6 +74,11 @@ class Objetivo:
         X = estrutura.entradas(d, e, conj)
         X[estrutura.NORMAIS] = e[estrutura.NORMAIS].to_numpy("float32")[d.est]
         X["u2_normal_mes"] = estrutura.u2_normal(d, e).astype("float32")
+        if memoria:
+            usa = {"Tmed", "amplitude", *estrutura.CONJUNTOS[conj]}
+            cols = [c for c in d.columns if "_" in c and c.rsplit("_", 1)[0] in usa]
+            assert len(cols) == 5 * len(usa)
+            X[cols] = d[cols].to_numpy("float32")
         y = d.ETo.to_numpy()
         if conj in CORRIGE_PM:  # o erro da correção é o próprio erro da ETo
             X["PM"] = estrutura.pm_com_normais(d, e, conj, None)
@@ -100,11 +118,14 @@ class Objetivo:
         return np.array([self.um(decodificar(x)) for x in X])
 
 
-def rodar(conj, metodo, semente, dados, saida, limite_min):
+def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False):
     Path(saida).mkdir(parents=True, exist_ok=True)
     nome = f"{conj}_{metodo}_{semente}".replace("+", "-").replace("ó", "o")
+    if memoria:
+        assert metodo != "grade"
+        LIMITES.update(LIMITES_AMPLOS)
     t = time.time()
-    f = Objetivo(dados, conj, Path(saida) / f"{nome}.csv", limite_min * 60)
+    f = Objetivo(dados, conj, Path(saida) / f"{nome}.csv", limite_min * 60, memoria)
     try:
         padrao = f.um(PADRAO)
         f.pedidos = 0
@@ -119,7 +140,7 @@ def rodar(conj, metodo, semente, dados, saida, limite_min):
         print(f"limite de tempo: {len(f.valores)} avaliações salvas; repita para continuar")
         return
     assert f.pedidos == 600
-    r = dict(conjunto=conj, estrutura="N5" if conj in CORRIGE_PM else "N4", metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
+    r = dict(conjunto=conj, estrutura="N5" if conj in CORRIGE_PM else "N4", memoria=memoria, metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
              combinacoes_distintas=len(f.valores), parametros=dict(zip(NOMES, melhor)), troca=r["troca"],
              historico=[float(v) for v in r["historico"]], minutos_ultima_execucao=round((time.time() - t) / 60, 1))
     (Path(saida) / f"{nome}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
@@ -141,10 +162,11 @@ if __name__ == "__main__":
     ap.add_argument("--dados")
     ap.add_argument("--saida", default="resultados")
     ap.add_argument("--limite-min", type=float, default=330)
+    ap.add_argument("--memoria", action="store_true")
     a = ap.parse_args()
     if a.preparar:
         preparar(a.preparar)
     elif a.cronometrar:
         cronometrar(a.cronometrar, a.dados)
     else:
-        rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, a.limite_min)
+        rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, a.limite_min, a.memoria)
