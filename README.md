@@ -8,7 +8,7 @@ Code, results and figures of the article in preparation on estimating daily refe
 
 > **Status.** All results below come from the development data (1961–2015). The test data (192 stations in new regions and the years 2016–2020) have not been opened yet, so these numbers are not the final ones.
 
-**Contents:** [Questions](#questions) · [Data](#data) · [Methods](#methods) · [Results](#results-so-far) · [Figures](#figures) · [Repository](#repository-layout) · [Reproduce](#how-to-reproduce) · [Cite](#citation-and-credits)
+**Contents:** [Questions](#questions) · [Data](#data) · [Methods](#methods) · [Results](#results-so-far) · [Figures](#figures) · [Repository](#repository-layout) · [Reproduce](#how-to-reproduce) · [Cite](#citation-and-credits) · [License](#license)
 
 ## Questions
 
@@ -213,3 +213,7 @@ Scripts 03 to 07 and 09 to 12 need the full station table, which is not distribu
 - **Reference hybrid method:** Wu Z et al. (2027) Optimizing XGBoost with hybrid intelligent algorithm for reference crop evapotranspiration estimation across four climate zones in China. *Agricultural Water Management* 339:110987.
 - **Biomes:** IBGE, through the geobr package. **Map borders:** Natural Earth (public domain).
 - **Elevation:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA; all rights reserved. The original values were rounded to whole metres.
+
+## License
+
+The code is released under the [MIT License](LICENSE). It does not cover third-party data (INMET, BR-DWGD, Copernicus, IBGE, Natural Earth), which keep the terms of their providers.
