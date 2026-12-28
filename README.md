@@ -1,4 +1,4 @@
-# Daily reference evapotranspiration in Brazil with missing weather data
+# Spatiotemporal validation of XGBoost for daily reference evapotranspiration with limited weather data in Brazil
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB) ![Model](https://img.shields.io/badge/model-XGBoost-e0282b) ![Reference](https://img.shields.io/badge/reference-FAO--56%20Penman--Monteith-4f7cac) ![Status](https://img.shields.io/badge/status-in%20development-fdc02f)
 
@@ -206,7 +206,7 @@ Scripts 03 to 07 and 09 to 12 need the full station table, which is not distribu
 
 ## Citation and credits
 
-> Oliveira FC et al. Daily reference evapotranspiration in Brazil with missing weather data. In preparation.
+> Oliveira FC et al. Spatiotemporal validation of XGBoost for daily reference evapotranspiration with limited weather data in Brazil. In preparation.
 
 - **Stations:** Instituto Nacional de Meteorologia (INMET).
 - **Climate normals:** Xavier AC, Scanlon BR, King CW, Alves AI (2022) New improved Brazilian daily weather gridded data (1961–2020). *International Journal of Climatology* 42(16):8390–8404. https://doi.org/10.1002/joc.7731
