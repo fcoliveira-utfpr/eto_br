@@ -3,6 +3,7 @@ earthengine-api
 geopandas
 h5netcdf
 h5py
+matplotlib
 numpy
 optuna
 pandas

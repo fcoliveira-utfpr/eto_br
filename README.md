@@ -13,6 +13,13 @@ Estimativa da evapotranspiração de referência (ETo) diária no Brasil. Projet
 O nome do bloco traz o canto sudoeste: `dem30_S26_W052.tif` cobre de 26° S a 25° S e de 52° W a 51° W.
 É um modelo de superfície: inclui a copa das árvores e as construções.
 
+## Pastas
+
+- `scripts/`: etapas do projeto, na ordem dos números.
+- `otimizacao/`: WOA-CSO e os outros otimizadores.
+- `code/`: código das figuras. `python code/mapas.py`, `code/graficos.py` e `code/fluxogramas.py`; `code/prever_desenvolvimento.py` gera antes as previsões fora do treino.
+- `figures/`: figuras em PNG (300 dpi), com texto em inglês.
+
 ## Scripts
 
 - `scripts/01_koppen.py`: gera o mapa de Köppen.
@@ -20,6 +27,8 @@ O nome do bloco traz o canto sudoeste: `dem30_S26_W052.tif` cobre de 26° S a 25
 - `scripts/02_publicar_dem.py`: publica os blocos na release (roda no GitHub Actions).
 
 ## Créditos
+
+Estações: Instituto Nacional de Meteorologia (INMET). Limites dos mapas: Natural Earth (domínio público). Biomas: IBGE, pelo pacote geobr.
 
 Altitude: produzida com Copernicus WorldDEM-30 © DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH
 2014–2018, fornecida no âmbito do COPERNICUS pela União Europeia e pela ESA; todos os direitos reservados.
