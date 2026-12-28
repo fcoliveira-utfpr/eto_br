@@ -1,5 +1,4 @@
 """Gráficos de resultados. Uso: python code/graficos.py [nome ...] (sem nomes, gera todos)."""
-import json
 import sys
 
 import matplotlib.pyplot as plt
@@ -13,6 +12,7 @@ from scipy.stats import gaussian_kde
 
 META = 0.46
 CLIMAS = ["Af", "Am", "Aw", "As", "BSh", "Cfa", "Cfb", "Cwa"]
+OTIMIZADOS = ["T", "T+RH+Rs", "T+RH+u2+Rs"]  # cenários com os seis otimizadores
 CINCO = [c for c in CENARIOS if c != "T+RH+u2+Rs"]
 METRICAS = {"R2": "R²", "RMSE": "RMSE (mm d⁻¹)", "MAPE": "MAPE (%)"}
 
@@ -151,15 +151,10 @@ def estruturas():
 
 
 def otimizadores():
-    pasta, arq = DADOS / "treino" / "otim", DADOS / "otimizacao.csv"
-    if pasta.exists():
-        L = [json.loads(f.read_text()) for f in sorted(pasta.glob("*.json"))]
-        pd.DataFrame([dict(conjunto=q["conjunto"], metodo=q["metodo"], semente=q["semente"], avaliacoes=30 * (i + 1), rmse=v,
-                           rmse_padrao=q["rmse_padrao"], **q["parametros"])
-                      for q in L for i, v in enumerate(q["historico"])]).round(6).to_csv(arq, index=False)
-    r = pd.read_csv(arq)
-    fig, axs = plt.subplots(2, 2, figsize=(7.6, 5.6), gridspec_kw=dict(hspace=.42, wspace=.28))
-    for j, c in enumerate(("T", "T+RH+Rs")):
+    r = pd.read_csv(DADOS / "otimizacao.csv").query("busca == 'v1'")
+    padrao = pd.read_csv(DADOS / "otimizacao_finais.csv").query("busca == 'v1'").groupby("conjunto").rmse_padrao.first()
+    fig, axs = plt.subplots(2, 3, figsize=(11, 5.6), gridspec_kw=dict(hspace=.42, wspace=.3))
+    for j, c in enumerate(OTIMIZADOS):
         s, ax, ax2 = r[r.conjunto == c], axs[0, j], axs[1, j]
         for m, (rot, cor) in METODOS.items():
             if m == "grade":  # a ordem da grade não é uma busca
@@ -180,16 +175,40 @@ def otimizadores():
         ax.set(xlabel="Evaluations", ylabel="Best RMSE so far (mm d⁻¹)", xlim=(0, 610))
         ax2.set_xticks(range(len(METODOS)), [a for a, _ in METODOS.values()], rotation=30, ha="right")
         ax2.set_ylabel("Final RMSE (mm d⁻¹)")
-        ax2.text(.97, .95, f"Default XGBoost: {num(s.rmse_padrao.iloc[0], 4)}", transform=ax2.transAxes, ha="right", va="top", fontsize=8.5)
+        ax2.text(.97, .95, f"Default XGBoost: {num(padrao[c], 4)}", transform=ax2.transAxes, ha="right", va="top", fontsize=8.5)
         lo, hi = fim.rmse.min(), fim.rmse.max()
         ax2.set_ylim(lo - .08 * (hi - lo), hi + .22 * (hi - lo))
         for k, a in enumerate((ax, ax2)):
             a.grid(axis="y")
             a.locator_params(axis="y", nbins=6, steps=[1, 2, 5, 10])
             eixo_num(a.yaxis, 4)
-            letra(a, 2 * k + j)
-    axs[0, 1].legend(loc="upper right", fontsize=8, labelspacing=.25)
+            letra(a, 3 * k + j, x=.03 if k else .12)
+    axs[0, 2].legend(loc="upper right", fontsize=8, labelspacing=.25)
     salvar(fig, "result_05_optimizers")
+
+
+def transferencia_otimizadores():
+    """Ganho de cada otimizador sobre o XGBoost sem ajuste nas três validações (buscas v1), com IC de 95%."""
+    t = pd.read_csv(DADOS / "transferencia.csv")
+    t = t[~t.memoria.astype(bool)]
+    q = {"espacial": ("New sites", AZUL), "temporal": ("New years", AMARELO), "espaço-temporal": ("New sites and years", VERDE)}
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.2), gridspec_kw=dict(wspace=.2))
+    for i, (ax, c) in enumerate(zip(axs, OTIMIZADOS)):
+        ax.axhline(0, color=TINTA, lw=.9, ls=(0, (5, 3)))
+        for j, (k, (_, cor)) in enumerate(q.items()):
+            s = t[(t.conjunto == c) & (t.esquema == k)].set_index("metodo").loc[list(METODOS)]
+            ax.errorbar(np.arange(len(METODOS)) + (j - 1) * .24, s.ganho_pct, yerr=[s.ganho_pct - s.ic_inf, s.ic_sup - s.ganho_pct], fmt="osD"[j],
+                        ms=5, color=cor, mec=TINTA, mew=.5, ecolor=cor, elinewidth=1.6, capsize=2.5, zorder=3)
+        ax.set_title(CENARIOS[c])
+        ax.set_xticks(range(len(METODOS)), [a for a, _ in METODOS.values()], rotation=30, ha="right")
+        ax.grid(axis="y")
+        ax.margins(y=.12)
+        eixo_num(ax.yaxis, 1 if i == 0 else 0)
+        letra(ax, i)
+    axs[0].set_ylabel("RMSE reduction (%)")
+    fig.legend([Line2D([], [], marker="osD"[j], ls="", color=c, mec=TINTA, mew=.5) for j, (_, c) in enumerate(q.values())], [n for n, _ in q.values()],
+               loc="upper center", ncol=3, bbox_to_anchor=(.5, 1.08))
+    salvar(fig, "result_16_optimizer_transfer")
 
 
 def taylor():
@@ -422,6 +441,29 @@ def validacao():
     salvar(fig, "result_14_cross_validation")
 
 
+def teste_final():
+    """Erro nos testes reservados: modelo final, XGBoost sem ajuste e PM com normais."""
+    t = pd.read_csv(DADOS / "teste_final.csv")
+    q = {"pm": ("PM with normals", AZUL), "padrao": ("Untuned XGBoost", AMARELO), "final": ("Final XGBoost", VERMELHO)}
+    nomes = {"teste_espacial": "New sites, up to 2015", "teste_temporal": "New years, 2016–2020", "teste_final": "New sites and years"}
+    fig, axs = plt.subplots(1, 3, figsize=(11, 3.1), sharey=True, gridspec_kw=dict(wspace=.06))
+    for i, (ax, (k, nome)) in enumerate(zip(axs, nomes.items())):
+        for j, (m, (_, cor)) in enumerate(q.items()):
+            s = t[(t.teste == k) & (t.modelo == m)].set_index("conjunto").loc[CINCO]
+            ax.bar(np.arange(5) + (j - 1) * .27, s.RMSE, .25, color=cor, ec=TINTA, lw=.5, yerr=[s.RMSE - s.RMSE_inf, s.RMSE_sup - s.RMSE], error_kw=dict(lw=.9, capsize=2))
+            if m == "final":
+                for x, (v, r2) in enumerate(zip(s.RMSE_sup, s.R2_meta)):
+                    ax.text(x + .27, v + .015, num(r2), ha="center", va="bottom", fontsize=7.5)
+        ax.set_title(nome)
+        ax.set_xticks(range(5), [CURTO[c].replace(" + RH + ", " + RH\n+ ") for c in CINCO])
+        ax.set_ylim(0, 1.02)
+        ax.grid(axis="y")
+        letra(ax, i)
+    axs[0].set_ylabel(METRICAS["RMSE"])
+    fig.legend([Patch(fc=c, ec=TINTA, lw=.5) for _, c in q.values()], [n for n, _ in q.values()], loc="upper center", ncol=3, bbox_to_anchor=(.5, 1.09), handlelength=1.4)
+    salvar(fig, "result_17_final_test")
+
+
 def eto_projeto():
     """Erro da ETo de projeto (P80 da maior média decendial do ano) nas estações."""
     t = pd.read_csv(DADOS / "eto_projeto_estacoes.csv")
@@ -484,9 +526,9 @@ def disponibilidade():
     salvar(fig, "data_03_stations_per_year")
 
 
-TODAS = dict(pm_x_xgb=pm_x_xgb, climas=climas, postos=postos, estruturas=estruturas, otimizadores=otimizadores, taylor=taylor,
+TODAS = dict(pm_x_xgb=pm_x_xgb, climas=climas, postos=postos, estruturas=estruturas, otimizadores=otimizadores, transferencia_otimizadores=transferencia_otimizadores, taylor=taylor,
              dispersao=dispersao, series=series, shap=shap, memoria=memoria, erro_clima_mes=erro_clima_mes, vento=vento,
-             intervalos=intervalos, validacao=validacao, eto_projeto=eto_projeto, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
+             intervalos=intervalos, validacao=validacao, teste_final=teste_final, eto_projeto=eto_projeto, dados_gerais=dados_gerais, disponibilidade=disponibilidade)
 if __name__ == "__main__":
     for k in sys.argv[1:] or TODAS:
         TODAS[k]()

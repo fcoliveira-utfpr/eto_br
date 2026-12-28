@@ -3,6 +3,7 @@
     python scripts/08_otimizar.py --preparar DESTINO.parquet      # amostra do desenvolvimento (local)
     python scripts/08_otimizar.py --rodar T WOA-CSO 1 --dados X.parquet --saida PASTA [--limite-min 330]
     python scripts/08_otimizar.py --cronometrar T --dados X.parquet
+    python scripts/08_otimizar.py --reunir                       # junta os resultados baixados das releases
 
 A função objetivo é a média do RMSE em 3 dobras espaciais. Cada avaliação vai para um CSV; se o trabalho
 parar no limite de tempo, repetir o comando refaz o caminho com os valores já calculados e continua.
@@ -46,6 +47,9 @@ VAR_MEMORIA = ["Tmed", "amplitude", "RH", "u2"]
 
 
 CLIMAS = ["Cwa", "Cfb", "As", "BSh", "Cfa", "Af", "Am", "Aw"]  # do menor para o maior
+
+
+BUSCAS = {"v1": "otim", "v2": "otim_v2", "clima": "otim_clima", "temporal": "otim_temporal"}  # release -> pasta local
 
 
 class TempoEsgotado(Exception):
@@ -172,6 +176,24 @@ def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False, clima=
     return True
 
 
+def reunir():
+    """Junta os .json baixados das releases: resultado final de cada busca e curva de convergência."""
+    finais, curvas = [], []
+    for busca, pasta in BUSCAS.items():
+        for f in sorted((RAIZ / "treino" / pasta).glob("*.json")):
+            q = json.loads(f.read_text())
+            assert q["avaliacoes"] == 600 and len(q["historico"]) == 20 and q.get("busca", "espacial") == ("temporal" if busca == "temporal" else "espacial")
+            c = dict(busca=busca, conjunto=q["conjunto"], clima=q.get("clima"), metodo=q["metodo"], semente=q["semente"])
+            finais.append({**c, "registros": q.get("registros"), "rmse": q["rmse"], "rmse_padrao": q["rmse_padrao"], **q["parametros"]})
+            curvas += [{**c, "avaliacoes": 30 * (i + 1), "rmse": v} for i, v in enumerate(q["historico"])]
+    a = pd.DataFrame(finais)
+    a["registros"] = a.registros.astype("Int64")
+    assert not a.duplicated(["busca", "conjunto", "clima", "metodo", "semente"]).any()
+    a.round(6).to_csv(RAIZ / "otimizacao_finais.csv", index=False)
+    pd.DataFrame(curvas).round(6).to_csv(RAIZ / "otimizacao.csv", index=False)
+    print(a.fillna({"clima": "-"}).groupby(["busca", "conjunto", "metodo"]).agg(buscas=("rmse", "size"), climas=("clima", "nunique")).to_string())
+
+
 def cronometrar(conj, dados):
     f = Objetivo(dados, conj)
     for p in (PADRAO, (100, 2, .2, .7, .7), (550, 5, .06, .85, .85), (1000, 7, .05, .85, .85), (1000, 9, .02, 1.0, 1.0)):
@@ -190,9 +212,12 @@ if __name__ == "__main__":
     ap.add_argument("--memoria", action="store_true")
     ap.add_argument("--por-clima", action="store_true")
     ap.add_argument("--temporal", action="store_true")
+    ap.add_argument("--reunir", action="store_true")
     a = ap.parse_args()
     if a.preparar:
         preparar(a.preparar)
+    elif a.reunir:
+        reunir()
     elif a.cronometrar:
         cronometrar(a.cronometrar, a.dados)
     elif a.por_clima:

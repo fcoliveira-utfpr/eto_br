@@ -1,7 +1,7 @@
 """Previsões fora do treino (5 partes espaciais) usadas nas figuras. Não abre os conjuntos de teste.
 
-Configuração de cada cenário: estrutura escolhida na etapa 3, XGBoost padrão e, nos cenários sem radiação,
-memória dos dias anteriores. Grava em dados/treino/ (só local) previsoes, shap e series .parquet, e os resumos
+Configuração de cada cenário: estrutura escolhida na etapa 3, XGBoost com os hiperparâmetros finais e, nos
+cenários sem radiação, memória dos dias anteriores. Grava em dados/treino/ (só local) previsoes, shap e series .parquet, e os resumos
 publicados: dados/erros_estacao.csv, dados/erros_grupo.csv, dados/importancia.csv e dados/shap_medio.csv.
 
     python code/prever_desenvolvimento.py
@@ -15,7 +15,7 @@ import pandas as pd
 import xgboost as xgb
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from comum import RAIZ, ler, metricas  # noqa: E402
+from comum import RAIZ, finais, ler, metricas  # noqa: E402
 
 es, mem = importlib.import_module("07_estrutura"), importlib.import_module("09_memoria")
 SERIE, ANOS, N_SHAP = "T+RH", (2012, 2014), 400
@@ -55,10 +55,10 @@ def main():
             y = tr.ETo.to_numpy()
             if conj in CORRIGE_PM:
                 X = [x.assign(PM=p) for x, p in zip(X, pm)]
-                m = es.modelo().fit(X[0], y - pm[0])
+                m = es.modelo(**finais(conj)).fit(X[0], y - pm[0])
                 p = pm[1] + m.predict(X[1])
             else:
-                m = es.modelo().fit(X[0], y)
+                m = es.modelo(**finais(conj)).fit(X[0], y)
                 p = m.predict(X[1])
             if len(partes) == 3:
                 series.append(pd.DataFrame({"est": se.est, "data": se.data, "obs": se.ETo, "xgb": m.predict(X[2]), "pm": pm[2]}))

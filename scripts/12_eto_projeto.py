@@ -1,4 +1,4 @@
-"""ETo de projeto com 80% de probabilidade (P80): erro de cada cenário nas estações de desenvolvimento.
+"""ETo de projeto com 80% de probabilidade (P80): erro de cada cenário, com os modelos finais.
 
 ETo de projeto: maior média decendial (mm/dia) de cada ano e, entre os anos, o percentil 80. A referência usa a
 FAO-56 PM com todas as variáveis observadas; os cenários usam os mesmos dias, com modelos que não viram a região da
@@ -10,6 +10,7 @@ A versão corrigida multiplica o P80 pela mediana de obs/est das estações das 
 
     python scripts/12_eto_projeto.py
     python scripts/12_eto_projeto.py --resumo
+    python scripts/12_eto_projeto.py --teste   # locais reservados, com as previsões de 16_teste_final.py
 """
 import importlib
 import sys
@@ -17,7 +18,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from comum import RAIZ, ler
+from comum import RAIZ, finais, ler
 
 es, mem, vc = (importlib.import_module(m) for m in ("07_estrutura", "09_memoria", "11_validacao_cruzada"))
 ANUAL = RAIZ / "eto_projeto_anual.csv"
@@ -60,9 +61,9 @@ def main():
             a, y = vc.montar(tr, e, conj, g), tr.ETo.to_numpy()
             if conj in vc.CORRIGE_PM:
                 pt = es.pm_com_normais(tr, e, conj, krs)
-                m, base = es.modelo().fit(a.assign(PM=pt), y - pt), pm
+                m, base = es.modelo(**finais(conj)).fit(a.assign(PM=pt), y - pt), pm
             else:
-                m, base = es.modelo().fit(a, y), 0
+                m, base = es.modelo(**finais(conj)).fit(a, y), 0
             p = np.empty(len(q))
             for i in range(0, len(q), 200_000):
                 f = q.iloc[i:i + 200_000].reset_index(drop=True)
@@ -92,9 +93,32 @@ def por_estacao():
     return t
 
 
-def resumo():
-    t = por_estacao()
-    t.round(4).to_csv(RAIZ / "eto_projeto_estacoes.csv", index=False)
+def teste():
+    """P80 nas estações reservadas (todos os anos, até 07/2020); fator de correção mediano do desenvolvimento."""
+    pasta = RAIZ / "treino" / "teste_final"
+    r = pd.read_parquet(pasta / "registros.parquet")
+    local = r.teste.to_numpy() != 1
+    d, e = r[local].reset_index(drop=True), pd.read_csv(RAIZ / "estacoes_regioes.csv", dtype={"cod_estacao": str})
+    dec, usa = dias_validos(d)
+    dv, L = por_estacao(), []
+    for conj in es.CONJUNTOS:
+        p = {k: np.load(pasta / f"{conj}_{n}.npy")[local].astype("float64") for k, n in (("xgb", "final"), ("pm", "pm"))}
+        q = pd.DataFrame({"est": d.est, "ano": d.data.dt.year, "dec": dec, "obs": d.ETo.astype("float64"), **p})[usa]
+        q = q.groupby(["est", "ano", "dec"]).mean().groupby(["est", "ano"]).max()
+        t = q.groupby("est").quantile(PERCENTIL).join(q.groupby("est").size().rename("anos")).reset_index()
+        s = dv[dv.conjunto == conj]
+        for c in ("xgb", "pm"):
+            t[f"{c}_corrigido"] = t[c] * (s.obs / s[c]).median()
+        L.append(t.assign(conjunto=conj))
+    t = pd.concat(L, ignore_index=True)
+    t.insert(0, "cod_estacao", e.cod_estacao.to_numpy()[t.est])
+    t["bloco"], t["clima"] = e.bloco.to_numpy()[t.est], e.koppen.replace({"BWh": "BSh", "Cwb": "Cwa"}).to_numpy()[t.est]
+    resumo(t.drop(columns="est"), "_teste")
+
+
+def resumo(t=None, sufixo=""):
+    t = por_estacao() if t is None else t
+    t.round(4).to_csv(RAIZ / f"eto_projeto_estacoes{sufixo}.csv", index=False)
     rng, L = np.random.default_rng(es.SEMENTE), []
     for conj, q in t.groupby("conjunto", sort=False):
         for c in ("pm", "pm_corrigido", "xgb", "xgb_corrigido"):
@@ -106,9 +130,9 @@ def resumo():
                           erro_abs_pct=er.abs().mean(), abs_inf=np.quantile(a, .025), abs_sup=np.quantile(a, .975),
                           RMSE=np.sqrt(np.mean((q[c] - q.obs) ** 2)), sub10_pct=(er < -10).mean() * 100, sobre10_pct=(er > 10).mean() * 100))
     s = pd.DataFrame(L).round(2)
-    s.to_csv(RAIZ / "eto_projeto.csv", index=False)
+    s.to_csv(RAIZ / f"eto_projeto{sufixo}.csv", index=False)
     print(s.to_string(index=False))
 
 
 if __name__ == "__main__":
-    resumo() if "--resumo" in sys.argv else main()
+    teste() if "--teste" in sys.argv else resumo() if "--resumo" in sys.argv else main()

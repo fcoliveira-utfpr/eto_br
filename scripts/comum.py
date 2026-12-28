@@ -44,6 +44,12 @@ def ler(parte="desenvolvimento"):
     return d[ok].reset_index(drop=True), e
 
 
+def finais(conj):
+    """Hiperparâmetros finais do cenário (scripts/15_hiperparametros_finais.py), nos nomes do XGBRegressor."""
+    r = pd.read_csv(RAIZ / "hiperparametros_finais.csv").set_index("conjunto").loc[conj]
+    return dict(n_estimators=int(r.arvores), max_depth=int(r.profundidade), learning_rate=r.taxa, subsample=r.linhas, colsample_bytree=r.colunas)
+
+
 def metricas(obs, est):
     obs, est = np.asarray(obs, "float64"), np.asarray(est, "float64")
     r = np.corrcoef(obs, est)[0, 1]
