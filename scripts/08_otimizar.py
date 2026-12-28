@@ -12,6 +12,9 @@ e colunas, porque vários ótimos da primeira busca caíram na borda. Exige a am
 
 Com --por-clima, faz uma busca para cada clima de Köppen (estrutura S1, sem normais nem PM), com os limites da
 primeira busca e 3 partes de blocos separadas dentro do clima. Serve para comparar com o modelo nacional.
+
+Com --temporal, a função objetivo usa 3 períodos contíguos de anos em vez de 3 partes espaciais (anos novos nas
+mesmas estações). Serve para ver se o tipo de validação usado na busca muda o resultado em locais novos.
 """
 import argparse
 import importlib
@@ -72,7 +75,7 @@ def preparar(destino):
 class Objetivo:
     """RMSE médio em 3 dobras espaciais, com registro de cada avaliação em CSV."""
 
-    def __init__(self, dados, conj, registro=None, limite_s=np.inf, memoria=False, clima=None):
+    def __init__(self, dados, conj, registro=None, limite_s=np.inf, memoria=False, clima=None, temporal=False):
         e = pd.read_csv(RAIZ / "estacoes_regioes.csv", dtype={"cod_estacao": str})
         d = pd.read_parquet(dados)
         d["est"] = pd.Index(e.cod_estacao).get_indexer(d.cod_estacao)
@@ -99,6 +102,9 @@ class Objetivo:
                 k = int(np.argmin(soma))
                 parte[b], soma[k] = k, soma[k] + v
             dobra = np.array([parte[b] for b in e.bloco.to_numpy()[d.est]])
+        if temporal:
+            n = np.bincount(d.data.dt.year)
+            dobra = np.minimum((np.cumsum(n) - n / 2) / n.sum() * 3, 2.999).astype(int)[d.data.dt.year]
         self.n = len(d)
         self.dobras = []
         for k in range(3):
@@ -134,7 +140,7 @@ class Objetivo:
         return np.array([self.um(decodificar(x)) for x in X])
 
 
-def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False, clima=None):
+def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False, clima=None, temporal=False):
     Path(saida).mkdir(parents=True, exist_ok=True)
     nome = f"{conj}_{metodo}_{semente}".replace("+", "-").replace("ó", "o") + (f"_{clima}" if clima else "")
     if (Path(saida) / f"{nome}.json").exists():
@@ -143,7 +149,7 @@ def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False, clima=
         assert metodo != "grade"
         LIMITES.update(LIMITES_AMPLOS)
     t = time.time()
-    f = Objetivo(dados, conj, Path(saida) / f"{nome}.csv", limite_min * 60, memoria, clima)
+    f = Objetivo(dados, conj, Path(saida) / f"{nome}.csv", limite_min * 60, memoria, clima, temporal)
     try:
         padrao = f.um(PADRAO)
         f.pedidos = 0
@@ -158,7 +164,7 @@ def rodar(conj, metodo, semente, dados, saida, limite_min, memoria=False, clima=
         print(f"limite de tempo: {len(f.valores)} avaliações salvas; repita para continuar")
         return False
     assert f.pedidos == 600
-    r = dict(conjunto=conj, estrutura="S1" if clima else "N5" if conj in CORRIGE_PM else "N4", clima=clima, registros=f.n, memoria=memoria, metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
+    r = dict(conjunto=conj, estrutura="S1" if clima else "N5" if conj in CORRIGE_PM else "N4", clima=clima, busca="temporal" if temporal else "espacial", registros=f.n, memoria=memoria, metodo=metodo, semente=semente, rmse=r["f"], rmse_padrao=padrao, avaliacoes=f.pedidos,
              combinacoes_distintas=len(f.valores), parametros=dict(zip(NOMES, melhor)), troca=r["troca"],
              historico=[float(v) for v in r["historico"]], minutos_ultima_execucao=round((time.time() - t) / 60, 1))
     (Path(saida) / f"{nome}.json").write_text(json.dumps(r, indent=1, ensure_ascii=False))
@@ -183,6 +189,7 @@ if __name__ == "__main__":
     ap.add_argument("--limite-min", type=float, default=330)
     ap.add_argument("--memoria", action="store_true")
     ap.add_argument("--por-clima", action="store_true")
+    ap.add_argument("--temporal", action="store_true")
     a = ap.parse_args()
     if a.preparar:
         preparar(a.preparar)
@@ -194,4 +201,4 @@ if __name__ == "__main__":
             if not rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, (fim - time.time()) / 60, clima=c):
                 break
     else:
-        rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, a.limite_min, a.memoria)
+        rodar(a.rodar[0], a.rodar[1], int(a.rodar[2]), a.dados, a.saida, a.limite_min, a.memoria, temporal=a.temporal)

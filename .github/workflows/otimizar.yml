@@ -14,9 +14,9 @@ on:
         description: "métodos (JSON)"
         default: '["WOA-CSO", "WOA", "CSO", "aleatória", "bayesiana", "grade"]'
       versao:
-        description: "v1: só o dia; v2: com dias anteriores e limites amplos; clima: um modelo por clima"
+        description: "v1: só o dia; v2: com dias anteriores e limites amplos; clima: um modelo por clima; temporal: busca com anos novos"
         type: choice
-        options: [v1, v2, clima]
+        options: [v1, v2, clima, temporal]
         default: v1
 permissions:
   contents: write
@@ -62,7 +62,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -q -r requirements-otimizacao.txt
-      - run: gh release download "treino-${VERSAO/clima/v1}" -R "$R" -p treino_amostra.parquet
+      - run: gh release download "treino-$([ "$VERSAO" = v2 ] && echo v2 || echo v1)" -R "$R" -p treino_amostra.parquet
       - name: Recuperar avaliações anteriores
         run: |
           mkdir -p resultados
@@ -71,7 +71,7 @@ jobs:
           gh release download "otimizacao-$VERSAO" -R "$R" -p "$nome[._]*" -D resultados || echo "primeira execução"
       - run: |
           if [ -f "resultados/$NOME.json" ]; then echo "já concluído"; exit 0; fi
-          python scripts/08_otimizar.py --rodar "$CONJUNTO" "$METODO" "$SEMENTE" --dados treino_amostra.parquet --saida resultados --limite-min 330 $([ "$VERSAO" = v2 ] && echo --memoria) $([ "$VERSAO" = clima ] && echo --por-clima)
+          python scripts/08_otimizar.py --rodar "$CONJUNTO" "$METODO" "$SEMENTE" --dados treino_amostra.parquet --saida resultados --limite-min 330 $([ "$VERSAO" = v2 ] && echo --memoria) $([ "$VERSAO" = clima ] && echo --por-clima) $([ "$VERSAO" = temporal ] && echo --temporal)
       - name: Guardar resultados
         if: always()
         run: |
