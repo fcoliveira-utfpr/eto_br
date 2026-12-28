@@ -10,6 +10,9 @@ on:
       conjuntos:
         description: "conjuntos de entradas (JSON)"
         default: '["T", "T+RH+Rs"]'
+      metodos:
+        description: "métodos (JSON)"
+        default: '["WOA-CSO", "WOA", "CSO", "aleatória", "bayesiana", "grade"]'
 permissions:
   contents: write
 env:
@@ -36,7 +39,7 @@ jobs:
       fail-fast: false
       matrix:
         conjunto: ${{ fromJSON(inputs.conjuntos) }}
-        metodo: [WOA-CSO, WOA, CSO, aleatória, bayesiana, grade]
+        metodo: ${{ fromJSON(inputs.metodos) }}
         semente: [1, 2, 3, 4, 5]
         exclude:
           - {metodo: grade, semente: 2}
