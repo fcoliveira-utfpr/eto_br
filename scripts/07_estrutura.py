@@ -17,7 +17,8 @@ from xgboost import XGBRegressor
 from comum import RAIZ, eto_pm, ler
 
 SAIDA, N_TREINO, SEMENTE = RAIZ / "estrutura_blocos.csv", 200_000, 2026
-CONJUNTOS = {"T": [], "T+RH": ["RH"], "T+Rs": ["Rs"], "T+RH+u2": ["RH", "u2"], "T+RH+Rs": ["RH", "Rs"]}
+CONJUNTOS = {"T": [], "T+RH": ["RH"], "T+Rs": ["Rs"], "T+RH+u2": ["RH", "u2"], "T+RH+Rs": ["RH", "Rs"],
+             "T+RH+u2+Rs": ["RH", "u2", "Rs"]}
 KS = (4, 6, 8, 10)
 # estrutura -> (coluna de região, modo)
 ESTRUTURAS = {"N0": (None, "nacional"), "N1 Köppen": ("koppen", "entrada"), "N2 bioma": ("bioma", "entrada"),
