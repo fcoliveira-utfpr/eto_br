@@ -205,6 +205,7 @@ scripts/          steps of the study, in numerical order
   16_teste_final.py          final test
   17_xavier.py               final models with gridded inputs
   18_pacote_modelos.py       model files, metadata and examples
+  19_escala_manejo.py        final test by station, in 10-day means and on days of high demand
   altitude.py                reads elevation for an area or for points
 otimizacao/       WOA, CSO, WOA-CSO and the other optimizers
 code/             figures and maps
@@ -224,6 +225,8 @@ Code comments, file names and column names are in Portuguese.
 | `otimizacao.csv`, `otimizacao_finais.csv`, `transferencia.csv` | optimizers: convergence, selected settings and gain at new sites and years |
 | `hiperparametros_finais.csv` | final settings |
 | `teste_final.csv`, `teste_final_clima.csv`, `teste_final_aceite.csv` | final test: overall, by climate and acceptance |
+| `teste_final_manejo.csv` | final test by station (NSE), in 10-day means and on days with ETo of 6 mm d⁻¹ or more |
+| `teste_final_tipo.csv` | final test at automatic and conventional stations |
 | `xavier.csv`, `xavier_clima.csv`, `xavier_variaveis.csv` | gridded inputs |
 | `validacao_cruzada.csv` | the three types of cross-validation |
 | `eto_projeto.csv`, `eto_projeto_estacoes.csv` | design ETo error, overall and by station; `_teste`: test stations |

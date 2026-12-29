@@ -71,7 +71,7 @@ def metodologia():
     q.secao(9.02, 11.12, "1. Data and preparation", MARINHO, 8)
     q.caixa(1.4, 10.32, 2.3, .82, "INMET stations (1961–2020)", "Tmax, Tmin, RH, Rs, u₂\nonly fully observed days")
     q.caixa(4.0, 10.32, 2.3, .82, "Climate normals (1991–2020)", "BR-DWGD: T, rainfall, Rs, RH, u₂\nused as model inputs")
-    q.caixa(6.6, 10.32, 2.3, .82, "Elevation", "Copernicus GLO-30 (about 30 m)\nused in 30 m maps")
+    q.caixa(6.6, 10.32, 2.3, .82, "Elevation", "Copernicus GLO-30 (about 30 m)\ncheck of station elevation")
     q.caixa(1.4, 9.43, 2.3, .62, "Quality control", "5,058,479 records, 965 stations", OLIVA)
     q.caixa(4.0, 9.43, 2.3, .62, "Reference ETo", "FAO-56 Penman-Monteith", OLIVA)
     q.caixa(6.6, 9.43, 2.3, .62, "Split into 3° × 3° blocks", "772 development, 192 test stations", OLIVA)
@@ -104,7 +104,7 @@ def metodologia():
                                    ("Final fit", "all development data;\nprevious days used\nwithout radiation", MARINHO),
                                    ("Single test", "new sites, new years\n(2016–2020)\nand both", LAR),
                                    ("Gridded inputs", "error expected with\nBR-DWGD data", OLIVA),
-                                   ("agrometeorologiapy", "points, series and\non-demand maps\nat 30 m", PETROLEO))):
+                                   ("Irrigation use", "10-day means, peak\ndemand and design\nETo (P80)", PETROLEO))):
         x = .94 + i * 1.53
         q.caixa(x, .82, 1.36, 1.08, t, s, c)
         if i:

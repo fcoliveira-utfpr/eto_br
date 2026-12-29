@@ -1,0 +1,31 @@
+teste,tipo,conjunto,estacoes,n,RMSE,RMSE_PM,dif_inf,dif_sup
+locais novos,automática,T,93,211954,0.6467,0.8092,-0.2399,-0.116
+locais novos,automática,T+RH,93,211954,0.4999,0.6903,-0.2614,-0.1426
+locais novos,automática,T+RH+u2,93,211954,0.3824,0.5545,-0.2141,-0.146
+locais novos,automática,T+Rs,93,211954,0.3565,0.4345,-0.1135,-0.0491
+locais novos,automática,T+RH+Rs,93,211954,0.2727,0.3067,-0.0568,-0.0166
+locais novos,convencional,T,80,676388,0.6671,0.807,-0.2024,-0.1051
+locais novos,convencional,T+RH,80,676388,0.5296,0.6732,-0.2023,-0.1123
+locais novos,convencional,T+RH+u2,80,676388,0.4275,0.5788,-0.204,-0.1229
+locais novos,convencional,T+Rs,80,676388,0.38,0.4503,-0.0857,-0.0469
+locais novos,convencional,T+RH+Rs,80,676388,0.294,0.3014,-0.0124,-0.0024
+anos novos,automática,T,425,497109,0.5999,0.783,-0.2102,-0.1596
+anos novos,automática,T+RH,425,497109,0.482,0.6741,-0.2121,-0.173
+anos novos,automática,T+RH+u2,425,497109,0.3921,0.5656,-0.1897,-0.1588
+anos novos,automática,T+Rs,425,497109,0.3166,0.4218,-0.1202,-0.0905
+anos novos,automática,T+RH+Rs,425,497109,0.2432,0.2902,-0.0567,-0.038
+anos novos,convencional,T,132,124642,0.6303,0.813,-0.2123,-0.1529
+anos novos,convencional,T+RH,132,124642,0.5113,0.6786,-0.189,-0.1468
+anos novos,convencional,T+RH+u2,132,124642,0.4111,0.5742,-0.1799,-0.1481
+anos novos,convencional,T+Rs,132,124642,0.3694,0.4626,-0.1142,-0.0703
+anos novos,convencional,T+RH+Rs,132,124642,0.2993,0.351,-0.07,-0.0331
+ambos,automática,T,108,132976,0.6542,0.8013,-0.2135,-0.1023
+ambos,automática,T+RH,108,132976,0.5263,0.6893,-0.2229,-0.1119
+ambos,automática,T+RH+u2,108,132976,0.3921,0.5553,-0.1925,-0.1448
+ambos,automática,T+Rs,108,132976,0.3603,0.4369,-0.116,-0.0422
+ambos,automática,T+RH+Rs,108,132976,0.2947,0.3242,-0.0523,-0.0091
+ambos,convencional,T,38,39333,0.7149,0.8458,-0.209,-0.0848
+ambos,convencional,T+RH,38,39333,0.5923,0.7121,-0.1728,-0.0861
+ambos,convencional,T+RH+u2,38,39333,0.4441,0.6012,-0.206,-0.1308
+ambos,convencional,T+Rs,38,39333,0.4513,0.5008,-0.0827,-0.0179
+ambos,convencional,T+RH+Rs,38,39333,0.3626,0.3713,-0.0248,0.012
